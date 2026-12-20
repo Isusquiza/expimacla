@@ -38,6 +38,7 @@ Main findings:
 | [embeddings/extract_embeddings.py](embeddings/extract_embeddings.py) | Extracts embeddings from frozen visual encoders (DINOv2, CLIP, ViT, …) for each dataset, using stratified 70/15/15 splits or the official split. It can also measure inference time. |
 | [log_reg_model/classification_logreg.py](log_reg_model/classification_logreg.py) | Trains and evaluates a logistic regression classifier on the extracted embeddings. It saves metrics, per-class results, predictions, and confusion matrices. |
 | [finetuning/efficientnet_b0_ft.py](finetuning/efficientnet_b0_ft.py) | Fine-tunes EfficientNet-B0 (EfficientNet-FT) on the six datasets, with several seeds. |
+| [end_to_end/convmixer_tc.py](end_to_end/convmixer_tc.py) | Trains ConvMixer from scratch, with no pretraining (ConvMixer-TC), on UCM, SUN-397, CIFAR-100, Food-101 and DTD, with several seeds. |
 | [figures/](figures/) | The article's graphical abstract. |
 
 ## Quick start
@@ -53,6 +54,9 @@ python log_reg_model/classification_logreg.py
 
 # 3. Fine-tune EfficientNet-B0
 python finetuning/efficientnet_b0_ft.py --dataset CALTECH256 --splits_dir ../splits --out_dir ./results
+
+# 4. Train ConvMixer from scratch
+python end_to_end/convmixer_tc.py --dataset CIFAR100 --splits_dir ../splits --out_dir ./results
 ```
 
 All experiments use `SEED = 42` by default. Keep the same seed in every script so they all use the same data partitions.
