@@ -39,6 +39,7 @@ Main findings:
 | [log_reg_model/classification_logreg.py](log_reg_model/classification_logreg.py) | Trains and evaluates a logistic regression classifier on the extracted embeddings. It saves metrics, per-class results, predictions, and confusion matrices. |
 | [finetuning/efficientnet_b0_ft.py](finetuning/efficientnet_b0_ft.py) | Fine-tunes EfficientNet-B0 (EfficientNet-FT) on the six datasets, with several seeds. |
 | [end_to_end/convmixer_tc.py](end_to_end/convmixer_tc.py) | Trains ConvMixer from scratch, with no pretraining (ConvMixer-TC), on UCM, SUN-397, CIFAR-100, Food-101 and DTD, with several seeds. |
+| [captions/](captions/) | Generates image captions with three VLMs (Chameleon, InstructBLIP, LLaMA-3.2-Vision). See [captions/README.md](captions/README.md). |
 | [figures/](figures/) | The article's graphical abstract. |
 
 ## Quick start
