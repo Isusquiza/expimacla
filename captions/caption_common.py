@@ -191,7 +191,8 @@ def build_parser(description, default_model):
     ap.add_argument('--split', default='all',
                     help="split to caption (train, val, test or full, depending on the dataset), "
                          "or 'all' (default) for every split of the dataset")
-    ap.add_argument('--data_root', default='./data', help='folder where the dataset is downloaded')
+    ap.add_argument('--data_root', default='./data_raw',
+                    help='folder where the dataset is downloaded (not the data/ folder of the repository)')
     ap.add_argument('--model_path', default=default_model,
                     help='Hugging Face model id, or a local folder created by download_models.py '
                          f'(default: {default_model})')

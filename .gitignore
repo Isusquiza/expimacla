@@ -1,0 +1,19 @@
+# Folders created by the scripts when they run: dataset downloads, caches, model weights and
+# results. They can take many GB and are not part of the repository.
+
+# Datasets downloaded by torchvision and Hugging Face (--data_root, DATA_DIR)
+data_raw/
+# Hugging Face datasets cache (--hf_cache)
+hf_cache/
+# VLM weights downloaded by captions/download_models.py (--out_dir)
+models/
+# Outputs of finetuning/ and end_to_end/ (--out_dir)
+results/
+# Caption CSVs written by captions/caption_<vlm>.py (--out_dir)
+captions_out/
+# Output folder of embeddings/ and log_reg_model/ while BASE_DIR keeps its placeholder value
+your_base_path_here/
+
+# Python
+__pycache__/
+*.py[cod]

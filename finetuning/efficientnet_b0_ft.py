@@ -15,7 +15,7 @@ Recipe (identical for every dataset)
 
 Data partitions
   The model is trained on the SAME partitions as every other pipeline of the paper, read from
-  the split files in --splits_dir (the `splits/` folder of this repository):
+  the split files in --splits_dir (the `data/splits/` folder of this repository):
     UCM, SUN397, CALTECH256 : <prefix>_split_indices_seed<S>.npz, or <prefix>_split_indices.npz
                               for seed 42 (stratified 70/15/15). A missing file is an error.
     FOOD101                 : seed 42 -> train/val indices of <prefix>_split_indices.npz;
@@ -28,17 +28,17 @@ Data partitions
                               same validation size.
   Fine-tuning needs the images: the datasets are read from Hugging Face (UCM, SUN397) or
   torchvision (the others). With --reference_labels, the test labels are compared with the
-  labels stored next to the extracted embeddings, to confirm that the test set is the same.
+  reference labels in data/labels/ (seed-42 partition), to confirm that the test set is the same.
 
 Outputs (in --out_dir)
   <prefix>_efficientnet_ft_seed<S>_preds.npz   y_true, y_pred, y_prob of the test set
   <prefix>_efficientnet_ft_per_seed_metrics.csv
   <prefix>_efficientnet_ft_summary_metrics.csv  mean and standard deviation over the seeds
 
-Usage
-  python efficientnet_b0_ft.py --dataset CALTECH256 --splits_dir ../splits --out_dir ./results
-  python efficientnet_b0_ft.py --dataset UCM --seeds 42 --reference_labels \
-         ../splits/ucm_split_indices.npz
+Usage (from the repository root)
+  python finetuning/efficientnet_b0_ft.py --dataset CALTECH256 --splits_dir data/splits --out_dir ./results
+  python finetuning/efficientnet_b0_ft.py --dataset UCM --seeds 42 \
+         --reference_labels data/labels/UCM/ucm_labels_test.npy
 """
 import argparse
 import gc
@@ -250,7 +250,8 @@ def evaluate(m, loader):
 
 
 def check_reference_labels(path, y_test):
-    """Compares the test labels with those stored with the embeddings (.npy or split .npz)."""
+    """Compares the test labels with reference labels: an .npy such as
+    data/labels/<DATASET>/<prefix>_labels_test.npy, or an .npz with a 'test_labels' array."""
     if path.endswith('.npz'):
         with np.load(path, allow_pickle=False) as z:
             ref = z['test_labels']
@@ -328,14 +329,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--dataset', required=True, choices=list(DATASETS))
     ap.add_argument('--seeds', type=int, nargs='+', default=[42, 123, 456, 789, 1024])
-    ap.add_argument('--splits_dir', default='./splits', help='folder with the published split files')
-    ap.add_argument('--data_root', default='./data', help='torchvision download folder')
+    ap.add_argument('--splits_dir', default='data/splits', help='folder with the published split files')
+    ap.add_argument('--data_root', default='./data_raw',
+                    help='torchvision download folder (not the data/ folder of the repository)')
     ap.add_argument('--hf_cache', default='./hf_cache', help='Hugging Face cache folder')
     ap.add_argument('--out_dir', default='./results')
     ap.add_argument('--workers', type=int, default=4)
     ap.add_argument('--reference_labels', default=None,
-                    help='test labels stored with the embeddings (<prefix>_<model>_labels_test.npy) '
-                         'or a split file with test_labels')
+                    help='reference test labels, e.g. data/labels/<DATASET>/<prefix>_labels_test.npy '
+                         '(partition of seed 42)')
     args = ap.parse_args()
     cfg = DATASETS[args.dataset]
     os.makedirs(args.out_dir, exist_ok=True)

@@ -1,0 +1,13 @@
+numpy
+pandas
+scikit-learn
+tqdm
+pillow
+torch
+torchvision
+timm
+open_clip_torch
+transformers>=4.45
+accelerate
+datasets
+huggingface_hub

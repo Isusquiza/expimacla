@@ -16,7 +16,7 @@ Recipe
   - the checkpoint with the best validation macro-F1 is evaluated on the test set
 
 Data partitions (the same ones used by every other pipeline of the paper)
-  UCM, SUN397 : split files in --splits_dir (`splits/` folder of this repository):
+  UCM, SUN397 : split files in --splits_dir (`data/splits/` folder of this repository):
                 <prefix>_split_indices_seed<S>.npz, or <prefix>_split_indices.npz for seed 42.
                 UCM seeds other than 42 without a split file: stratified 70/15/15 re-split of
                 the full dataset with that seed (scikit-learn), as in the original runs.
@@ -25,17 +25,19 @@ Data partitions (the same ones used by every other pipeline of the paper)
                 other seeds -> stratified 10% of the official training set as validation.
   DTD         : seed 42 -> official partition 1; other seeds -> official test set and the
                 official train+val pool re-split (stratified) with the same validation size.
-  With --reference_labels, the test labels are compared with those stored next to the
-  extracted embeddings, to confirm that the test set is the same for every pipeline.
+  With --reference_labels, the test labels are compared with the reference labels in
+  data/labels/ (seed-42 partition), to confirm that the test set is the same for every pipeline.
 
 Outputs (in --out_dir)
   <prefix>_convmixer_tc_seed<S>_preds.npz      y_true, y_pred, y_prob of the test set
   <prefix>_convmixer_tc_per_seed_metrics.csv
   <prefix>_convmixer_tc_summary_metrics.csv     mean and standard deviation over the seeds
 
-Usage
-  python convmixer_tc.py --dataset CIFAR100 --splits_dir ../splits --out_dir ./results
-  python convmixer_tc.py --dataset UCM --seeds 42 123 456 789 1024
+Usage (from the repository root)
+  python end_to_end/convmixer_tc.py --dataset CIFAR100 --splits_dir data/splits --out_dir ./results
+  python end_to_end/convmixer_tc.py --dataset UCM --seeds 42 123 456 789 1024
+  python end_to_end/convmixer_tc.py --dataset UCM --seeds 42 \
+         --reference_labels data/labels/UCM/ucm_labels_test.npy
 """
 import argparse
 import gc
@@ -305,7 +307,8 @@ def evaluate(m, loader):
 
 
 def check_reference_labels(path, y_test):
-    """Compares the test labels with those stored with the embeddings (.npy or split .npz)."""
+    """Compares the test labels with reference labels: an .npy such as
+    data/labels/<DATASET>/<prefix>_labels_test.npy, or an .npz with a 'test_labels' array."""
     if path.endswith('.npz'):
         with np.load(path, allow_pickle=False) as z:
             ref = z['test_labels']
@@ -401,14 +404,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--dataset', required=True, choices=list(DATASETS))
     ap.add_argument('--seeds', type=int, nargs='+', default=[42])
-    ap.add_argument('--splits_dir', default='./splits', help='folder with the published split files')
-    ap.add_argument('--data_root', default='./data', help='torchvision download folder')
+    ap.add_argument('--splits_dir', default='data/splits', help='folder with the published split files')
+    ap.add_argument('--data_root', default='./data_raw',
+                    help='torchvision download folder (not the data/ folder of the repository)')
     ap.add_argument('--hf_cache', default='./hf_cache', help='Hugging Face cache folder')
     ap.add_argument('--out_dir', default='./results')
     ap.add_argument('--workers', type=int, default=4)
     ap.add_argument('--reference_labels', default=None,
-                    help='test labels stored with the embeddings (<prefix>_<model>_labels_test.npy) '
-                         'or a split file with test_labels')
+                    help='reference test labels, e.g. data/labels/<DATASET>/<prefix>_labels_test.npy '
+                         '(partition of seed 42)')
     args = ap.parse_args()
     c = DATASETS[args.dataset]
     os.makedirs(args.out_dir, exist_ok=True)

@@ -37,7 +37,7 @@ MODEL_NAME = 'dino_v2_large'
 
 # Bases paths for saving embeddings and temporary data. Adjust if needed.
 BASE_DIR = 'your_base_path_here'  
-DATA_DIR = './data'
+DATA_DIR = './data_raw'    # torchvision download folder (not the data/ folder of the repository)
 
 # Parameters for embedding extraction
 BATCH_SIZE           = 32     

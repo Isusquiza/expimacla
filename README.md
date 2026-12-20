@@ -54,10 +54,10 @@ python embeddings/extract_embeddings.py
 python log_reg_model/classification_logreg.py
 
 # 3. Fine-tune EfficientNet-B0
-python finetuning/efficientnet_b0_ft.py --dataset CALTECH256 --splits_dir ../splits --out_dir ./results
+python finetuning/efficientnet_b0_ft.py --dataset CALTECH256 --splits_dir data/splits --out_dir ./results
 
 # 4. Train ConvMixer from scratch
-python end_to_end/convmixer_tc.py --dataset CIFAR100 --splits_dir ../splits --out_dir ./results
+python end_to_end/convmixer_tc.py --dataset CIFAR100 --splits_dir data/splits --out_dir ./results
 ```
 
 All experiments use `SEED = 42` by default. Keep the same seed in every script so they all use the same data partitions.
