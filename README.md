@@ -38,6 +38,7 @@ Main findings:
 | [embeddings/extract_embeddings.py](embeddings/extract_embeddings.py) | Extracts embeddings from frozen visual encoders (DINOv2, CLIP, ViT, …) for each dataset, using stratified 70/15/15 splits or the official split. It can also measure inference time. |
 | [log_reg_model/classification_logreg.py](log_reg_model/classification_logreg.py) | Trains and evaluates a logistic regression classifier on the extracted embeddings. It saves metrics, per-class results, predictions, and confusion matrices. |
 | [finetuning/efficientnet_b0_ft.py](finetuning/efficientnet_b0_ft.py) | Fine-tunes EfficientNet-B0 (EfficientNet-FT) on the six datasets, with several seeds. |
+| [finetuning/bamboo_ft.py](finetuning/bamboo_ft.py) | Fine-tunes a ViT-B/16 initialized with the Bamboo checkpoint (Bamboo-FT) on the six datasets, with the per-dataset settings of the paper: seed 42, and five seeds on Caltech-256. It needs the Bamboo ViT-B/16 checkpoint of the official Bamboo release (`--checkpoint`). |
 | [end_to_end/convmixer_tc.py](end_to_end/convmixer_tc.py) | Trains ConvMixer from scratch, with no pretraining (ConvMixer-TC), on UCM, SUN-397, CIFAR-100, Food-101 and DTD, with several seeds. |
 | [captions/](captions/) | Generates image captions with three VLMs (Chameleon, InstructBLIP, LLaMA-3.2-Vision). See [captions/README.md](captions/README.md). |
 | [figures/](figures/) | The article's graphical abstract. |
@@ -56,7 +57,10 @@ python log_reg_model/classification_logreg.py
 # 3. Fine-tune EfficientNet-B0
 python finetuning/efficientnet_b0_ft.py --dataset CALTECH256 --splits_dir data/splits --out_dir ./results
 
-# 4. Train ConvMixer from scratch
+# 4. Fine-tune Bamboo ViT-B/16 (download the Bamboo checkpoint first)
+python finetuning/bamboo_ft.py --dataset SUN397 --checkpoint models/Bamboo_v0-1_ViT-B16.pth.tar.convert --splits_dir data/splits --out_dir ./results
+
+# 5. Train ConvMixer from scratch
 python end_to_end/convmixer_tc.py --dataset CIFAR100 --splits_dir data/splits --out_dir ./results
 ```
 
